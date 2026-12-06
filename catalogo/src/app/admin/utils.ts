@@ -1,0 +1,1 @@
+export const money = (n?: number | null) => n != null ? '$' + n.toLocaleString('es-AR') : '$0';

@@ -1,0 +1,51 @@
+import type { Metadata, Viewport } from 'next';
+import './globals.css';
+import NavBar from '@/app/componentes/NavBar';
+import { cuerpo } from '@/app/componentes/tienda';
+import { DESCRIPCION_SITIO, IMAGEN_OG, NOMBRE_SITIO, OG_BASE, SITE_URL } from '@/lib/sitio';
+
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: `${NOMBRE_SITIO} | Ropa para hombre y mujer en Tucumán`,
+    template: `%s | ${NOMBRE_SITIO}`,
+  },
+  description: DESCRIPCION_SITIO,
+  applicationName: NOMBRE_SITIO,
+  category: 'fashion',
+  openGraph: {
+    ...OG_BASE,
+    title: `${NOMBRE_SITIO} | Ropa para hombre y mujer en Tucumán`,
+    description: DESCRIPCION_SITIO,
+  },
+  twitter: { card: 'summary_large_image', images: [IMAGEN_OG.url] },
+  formatDetection: { telephone: false },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: { index: true, follow: true, 'max-image-preview': 'large', 'max-snippet': -1 },
+  },
+};
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  themeColor: '#000000',
+};
+
+export default function RootLayout({ children }: LayoutProps<'/'>) {
+  return (
+    <html lang="es-AR" className="h-full antialiased">
+      <body className={`${cuerpo.className} flex min-h-full flex-col bg-white text-black`}>
+        <a
+          href="#contenido"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[300] focus:bg-black focus:px-4 focus:py-2 focus:text-sm focus:font-bold focus:text-white"
+        >
+          Saltar al contenido
+        </a>
+        <NavBar />
+        {children}
+      </body>
+    </html>
+  );
+}
