@@ -16,8 +16,12 @@ export const SITE_URL = (
 ).replace(/\/+$/, '');
 
 // Si en producción quedó localhost, sitemap, canonical y datos estructurados salen mal: avisar fuerte en el build.
-if (process.env.NODE_ENV === 'production' && SITE_URL.includes('localhost')) {
-  console.warn('[SEO] Falta NEXT_PUBLIC_SITE_URL: el sitio se está generando con http://localhost:3000.');
+if (typeof window === 'undefined' && process.env.NODE_ENV === 'production') {
+  if (SITE_URL.includes('localhost')) {
+    console.warn('[SEO] Falta NEXT_PUBLIC_SITE_URL: el sitio se está generando con http://localhost:3000.');
+  } else if (!process.env.NEXT_PUBLIC_SITE_URL && SITE_URL.endsWith('.vercel.app')) {
+    console.warn(`[SEO] Falta NEXT_PUBLIC_SITE_URL: el canonical apunta a ${SITE_URL} en vez de tu dominio propio.`);
+  }
 }
 
 /** Imagen que se ve al compartir el link (WhatsApp, Facebook, etc.): 1200x630, liviana. */

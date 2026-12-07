@@ -89,7 +89,7 @@ export default function GaleriaProducto({ producto }: { producto: ProductoPublic
                 i === actual ? 'border-black' : 'border-transparent hover:border-[#9a9a9a]'
               }`}
             >
-              <Image src={url} alt="" fill sizes="84px" draggable={false} className="object-cover" />
+              <Image src={url} alt={`${producto.nombre || 'Producto'} - miniatura ${i + 1}`} fill sizes="84px" draggable={false} className="object-cover" />
             </button>
           ))}
         </div>

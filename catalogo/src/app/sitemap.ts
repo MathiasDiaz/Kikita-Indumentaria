@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { obtenerCatalogo } from '@/lib/productos';
 import { normalizar } from '@/lib/formato';
+import { urlFiltro } from '@/lib/rutas';
 import { SITE_URL } from '@/lib/sitio';
 
 export const revalidate = 3600;
@@ -9,8 +10,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const fijas: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, changeFrequency: 'daily', priority: 1 },
     { url: `${SITE_URL}/filtro`, changeFrequency: 'daily', priority: 0.9 },
-    { url: `${SITE_URL}/filtro?genero=mujer`, changeFrequency: 'daily', priority: 0.8 },
-    { url: `${SITE_URL}/filtro?genero=hombre`, changeFrequency: 'daily', priority: 0.8 },
+    { url: `${SITE_URL}${urlFiltro({ genero: 'mujer' })}`, changeFrequency: 'daily', priority: 0.8 },
+    { url: `${SITE_URL}${urlFiltro({ genero: 'hombre' })}`, changeFrequency: 'daily', priority: 0.8 },
   ];
 
   // Si la base no responde, el sitemap igual sale con las páginas fijas.
@@ -26,7 +27,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     ...fijas,
     ...[...categorias].map((c) => ({
-      url: `${SITE_URL}/filtro?categoria=${encodeURIComponent(c)}`,
+      url: `${SITE_URL}${urlFiltro({ categoria: c })}`,
       changeFrequency: 'weekly' as const,
       priority: 0.7,
     })),

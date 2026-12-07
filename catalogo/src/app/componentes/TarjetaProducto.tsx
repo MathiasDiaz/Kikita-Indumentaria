@@ -34,7 +34,7 @@ export default function TarjetaProducto({ producto }: { producto: ProductoPublic
         {tieneSegunda && (
           <Image
             src={imagenes[1]}
-            alt=""
+            alt={`${producto.nombre || 'Producto'} - otra vista`}
             fill
             sizes={SIZES}
             draggable={false}

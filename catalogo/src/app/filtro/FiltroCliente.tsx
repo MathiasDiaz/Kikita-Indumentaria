@@ -125,15 +125,22 @@ function Opcion({
 
 /* ---------- Contenido principal ---------- */
 
-export default function FiltroCliente({ productos }: { productos: Productos[] }) {
+export default function FiltroCliente({
+  productos,
+  base,
+}: {
+  productos: Productos[];
+  /** Filtro que viene de la ruta limpia (/mujer, /categoria/tops…). Los parámetros de la URL tienen prioridad. */
+  base?: { genero?: string; categoria?: string };
+}) {
   const searchParams = useSearchParams();
   const router = useRouter();
 
   // La URL es la fuente de verdad: los filtros se pueden compartir, funcionan con el botón
   // "atrás" y reaccionan cuando se navega desde el menú (ej. de Mujer a Hombre).
-  const generoCrudo = (searchParams.get('genero') || '').toLowerCase();
+  const generoCrudo = (searchParams.get('genero') || base?.genero || '').toLowerCase();
   const generoUrl = generoCrudo === 'unisex' ? 'ambos' : ['mujer', 'hombre', 'ambos'].includes(generoCrudo) ? generoCrudo : '';
-  const categoriaUrl = (searchParams.get('categoria') || '').slice(0, 40);
+  const categoriaUrl = (searchParams.get('categoria') || base?.categoria || '').slice(0, 40);
   const buscarUrl = (searchParams.get('buscar') || '').slice(0, MAX_BUSQUEDA);
   const minUrl = numeroValido(searchParams.get('min'));
   const maxUrl = numeroValido(searchParams.get('max'));
@@ -179,6 +186,9 @@ export default function FiltroCliente({ productos }: { productos: Productos[] })
 
   function actualizar(cambios: Record<string, string>) {
     const params = new URLSearchParams(searchParams.toString());
+    // Desde una ruta limpia, la selección de la ruta pasa a parámetros para poder combinarla con otros filtros
+    if (base?.genero && !params.has('genero')) params.set('genero', base.genero);
+    if (base?.categoria && !params.has('categoria')) params.set('categoria', base.categoria);
     Object.entries(cambios).forEach(([k, v]) => (v ? params.set(k, v) : params.delete(k)));
     const qs = params.toString();
     router.replace(qs ? `/filtro?${qs}` : '/filtro', { scroll: false });

@@ -61,7 +61,7 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
               <div className="absolute inset-0 md:left-[42%] md:w-[58%]">
                 <Image
                   src={s.imagen}
-                  alt=""
+                  alt={`${s.titulo}: ropa para hombre y mujer`}
                   fill
                   sizes="(min-width: 768px) 58vw, 100vw"
                   priority={i === 0}

@@ -9,6 +9,7 @@ import JsonLd from '@/app/componentes/JsonLd';
 import { titulos, WHATSAPP_NUMERO, WHATSAPP_URL } from '@/app/componentes/tienda';
 import { obtenerCatalogo } from '@/lib/productos';
 import { normalizar } from '@/lib/formato';
+import { urlFiltro } from '@/lib/rutas';
 import { DESCRIPCION_SITIO, FERIA, LOGO_URL, NOMBRE_SITIO, NOMBRES_ALTERNATIVOS, OG_BASE, REDES, RETIRO, SITE_URL } from '@/lib/sitio';
 import type { ProductoPublico } from '@/lib/tipos';
 
@@ -24,11 +25,11 @@ export const metadata: Metadata = {
 };
 
 const CATEGORIAS = [
-  { nombre: 'Mujer', href: '/filtro?genero=mujer', clave: 'mujer' },
-  { nombre: 'Hombre', href: '/filtro?genero=hombre', clave: 'hombre' },
-  { nombre: 'Pantalones', href: '/filtro?categoria=pantalones', clave: 'pantalon' },
-  { nombre: 'Tops', href: '/filtro?categoria=tops', clave: 'top' },
-  { nombre: 'Accesorios', href: '/filtro?categoria=accesorios', clave: 'accesorio' },
+  { nombre: 'Mujer', href: urlFiltro({ genero: 'mujer' }), clave: 'mujer' },
+  { nombre: 'Hombre', href: urlFiltro({ genero: 'hombre' }), clave: 'hombre' },
+  { nombre: 'Pantalones', href: urlFiltro({ categoria: 'pantalones' }), clave: 'pantalon' },
+  { nombre: 'Tops', href: urlFiltro({ categoria: 'tops' }), clave: 'top' },
+  { nombre: 'Accesorios', href: urlFiltro({ categoria: 'accesorios' }), clave: 'accesorio' },
 ];
 
 const SLIDES_BASE: Omit<Slide, 'imagen'>[] = [
@@ -63,7 +64,7 @@ function Seccion({ id, titulo, href, items }: { id?: string; titulo: string; hre
           {titulo}
         </h2>
         <Link href={href} className={`whitespace-nowrap text-[13px] font-bold uppercase tracking-[0.08em] underline underline-offset-[6px] ${foco}`}>
-          Ver todo
+          Ver todo<span className="sr-only"> {titulo.toLowerCase()}</span>
         </Link>
       </div>
 
@@ -83,14 +84,27 @@ export default async function Home() {
   const productos = await obtenerCatalogo();
 
   const todos = mezclar(productos);
-  const destacados = todos.slice(0, 5);
-  const idsDest = new Set(destacados.map((p) => p.id_producto));
+
+  // Ningún producto (ni nombre) se repite entre secciones: así no hay títulos duplicados en la página.
+  const usados = new Set<string>();
+  const clave = (p: ProductoPublico) => normalizar(p.nombre || '') || String(p.id_producto);
+  const tomar = (lista: ProductoPublico[], cantidad: number) => {
+    const vistos = new Set<string>();
+    const libres = lista.filter((p) => {
+      const k = clave(p);
+      if (usados.has(k) || vistos.has(k)) return false;
+      vistos.add(k);
+      return true;
+    });
+    const elegidos = libres.slice(0, cantidad);
+    elegidos.forEach((p) => usados.add(clave(p)));
+    return elegidos;
+  };
 
   const delGenero = (g: string) => mezclar(productos.filter((p) => normalizar(p.genero) === g));
-  const listaMujer = delGenero('mujer');
-  const mujerSinRepetir = listaMujer.filter((p) => !idsDest.has(p.id_producto));
-  const mujer = (mujerSinRepetir.length >= 5 ? mujerSinRepetir : listaMujer).slice(0, 5);
-  const hombre = delGenero('hombre').slice(0, 5);
+  const destacados = tomar(todos, 5);
+  const mujer = tomar(delGenero('mujer'), 5);
+  const hombre = tomar(delGenero('hombre'), 5);
 
   // Cada slide toma la foto de un producto real
   const slides: Slide[] = SLIDES_BASE.map((s, i) => ({ ...s, imagen: todos[i]?.imagenes[0]?.url }));
@@ -103,8 +117,8 @@ export default async function Home() {
 
   const secciones = [
     { id: 'catalogo', titulo: 'Lo más buscado', href: '/filtro', items: destacados },
-    { titulo: 'Mujer', href: '/filtro?genero=mujer', items: mujer },
-    { titulo: 'Hombre', href: '/filtro?genero=hombre', items: hombre },
+    { titulo: 'Mujer', href: urlFiltro({ genero: 'mujer' }), items: mujer },
+    { titulo: 'Hombre', href: urlFiltro({ genero: 'hombre' }), items: hombre },
   ].filter((s) => s.items.length > 0);
 
   const datosEstructurados = [
@@ -198,6 +212,32 @@ export default async function Home() {
           </div>
         )}
       </div>
+
+      {/* TEXTO DESCRIPTIVO: contenido real para buscadores y para quien quiere saber quiénes somos */}
+      <section aria-labelledby="sobre-kikita" className="mx-auto w-full max-w-[900px] px-[5%] pb-16 md:pb-24">
+        <h2 id="sobre-kikita" className={`${titulos.className} mb-5 text-[30px] font-extrabold uppercase leading-none tracking-tight md:text-[40px]`}>
+          Ropa para hombre y mujer en Tucumán
+        </h2>
+        <div className="space-y-4 text-[15px] leading-relaxed text-[#333] md:text-[16px]">
+          <p>
+            {NOMBRE_SITIO} es una tienda de ropa para hombre y mujer de San Miguel de Tucumán. Armamos nuestro catálogo con prendas pensadas
+            para el día a día: pantalones, tops, remeras y accesorios que se combinan fácil y te permiten renovar tu estilo sin complicarte.
+          </p>
+          <p>
+            Podés recorrer todo el catálogo desde el celular, ver la <Link href={urlFiltro({ genero: 'mujer' })} className="font-semibold underline underline-offset-4">ropa de mujer</Link> o
+            la <Link href={urlFiltro({ genero: 'hombre' })} className="font-semibold underline underline-offset-4">ropa de hombre</Link>, filtrar por categoría y por precio, y
+            sumar tus favoritos al carrito. Cuando termines, enviás el pedido por WhatsApp y te confirmamos talles, stock y la forma de entrega.
+          </p>
+          <p>
+            Hacemos envíos a todo Tucumán, y también podés retirar tu compra en {RETIRO.texto}. Además, {NOMBRE_SITIO} tiene su puesto en la feria
+            de {FERIA.lugar}: {FERIA.dias.toLowerCase()}, de {FERIA.horario}, donde podés ver las prendas en persona y conocer las novedades.
+          </p>
+          <p>
+            Aceptamos pagos en efectivo y por transferencia. Si tenés dudas sobre un talle o querés saber si una prenda está disponible, escribinos por
+            WhatsApp. Y para ver los nuevos ingresos de ropa para mujer y para hombre, seguinos en Instagram y Facebook como Kikita Ind.
+          </p>
+        </div>
+      </section>
 
       {/* FOOTER */}
       <footer className="bg-black text-white">

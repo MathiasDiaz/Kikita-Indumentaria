@@ -3,7 +3,8 @@ import { notFound } from 'next/navigation';
 
 import JsonLd from '@/app/componentes/JsonLd';
 import { obtenerProducto, obtenerRelacionados, obtenerVariantes } from '@/lib/productos';
-import { formatearPrecioARS, precioFinal, resumir } from '@/lib/formato';
+import { formatearPrecioARS, normalizar, precioFinal, resumir } from '@/lib/formato';
+import { urlFiltro } from '@/lib/rutas';
 import { NOMBRE_SITIO, OG_BASE, SITE_URL } from '@/lib/sitio';
 import type { ProductoPublico } from '@/lib/tipos';
 import ProductoDetalle from './ProductoDetalle';
@@ -102,7 +103,7 @@ export default async function ProductoPage({ params }: Props) {
                 '@type': 'ListItem',
                 position: 2,
                 name: producto.categoria,
-                item: `${SITE_URL}/filtro?categoria=${encodeURIComponent(producto.categoria.toLowerCase())}`,
+                item: `${SITE_URL}${urlFiltro({ categoria: normalizar(producto.categoria) })}`,
               },
             ]
           : []),

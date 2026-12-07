@@ -8,6 +8,7 @@ import TarjetaProducto from '@/app/componentes/TarjetaProducto';
 import { titulos, WHATSAPP_NUMERO } from '@/app/componentes/tienda';
 import { guardarCarrito, leerCarrito, MAX_ITEMS_CARRITO } from '@/lib/carrito';
 import { formatearPrecioARS, precioFinal } from '@/lib/formato';
+import { urlFiltro } from '@/lib/rutas';
 import type { ProductoPublico, VariantePublica } from '@/lib/tipos';
 
 const foco = 'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-black';
@@ -159,7 +160,7 @@ export default function ProductoDetalle({
           <span>/</span>
           {producto.categoria && (
             <>
-              <Link href={`/filtro?categoria=${encodeURIComponent(categoriaSlug)}`} className="capitalize hover:text-black hover:underline">
+              <Link href={urlFiltro({ categoria: categoriaSlug })} className="capitalize hover:text-black hover:underline">
                 {producto.categoria}
               </Link>
               <span>/</span>
@@ -393,10 +394,10 @@ export default function ProductoDetalle({
                 También te puede gustar
               </h2>
               <Link
-                href={`/filtro?categoria=${encodeURIComponent(categoriaSlug)}`}
+                href={urlFiltro({ categoria: categoriaSlug })}
                 className={`whitespace-nowrap text-[13px] font-bold uppercase tracking-[0.08em] underline underline-offset-[6px] ${foco}`}
               >
-                Ver todo
+                Ver todo<span className="sr-only"> en {producto.categoria || 'el catálogo'}</span>
               </Link>
             </div>
 

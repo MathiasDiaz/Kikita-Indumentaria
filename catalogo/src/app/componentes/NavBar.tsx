@@ -5,6 +5,7 @@ import { useState, useEffect, useRef } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { titulos, WHATSAPP_URL } from '@/app/componentes/tienda';
 import { leerCarrito, totalUnidades } from '@/lib/carrito';
+import { urlFiltro } from '@/lib/rutas';
 import { REDES } from '@/lib/sitio';
 
 const SUBCATEGORIAS = [
@@ -15,9 +16,9 @@ const SUBCATEGORIAS = [
 
 const LINKS = [
   { nombre: 'Inicio', href: '/' },
-  { nombre: 'Mujer', href: '/filtro?genero=mujer', genero: 'mujer' },
-  { nombre: 'Hombre', href: '/filtro?genero=hombre', genero: 'hombre' },
-  { nombre: 'Accesorios', href: '/filtro?categoria=accesorios' },
+  { nombre: 'Mujer', href: urlFiltro({ genero: 'mujer' }), genero: 'mujer' },
+  { nombre: 'Hombre', href: urlFiltro({ genero: 'hombre' }), genero: 'hombre' },
+  { nombre: 'Accesorios', href: urlFiltro({ categoria: 'accesorios' }) },
 ];
 
 function Icono({ children, size = 22 }: { children: React.ReactNode; size?: number }) {
@@ -121,7 +122,7 @@ export default function Navbar() {
 
           <div className="hidden flex-1 items-center justify-center gap-9 md:flex">
             {LINKS.map((l) => {
-              const activo = l.href === '/' ? pathname === '/' : false;
+              const activo = l.href === '/' ? pathname === '/' : pathname === l.href || pathname.startsWith(`${l.href}/`);
               const borde = activo ? 'border-black' : 'border-transparent hover:border-black';
               return (
                 <div key={l.nombre} className="group relative">
@@ -140,7 +141,7 @@ export default function Navbar() {
                       {SUBCATEGORIAS.map((s) => (
                         <Link
                           key={s.slug}
-                          href={`/filtro?genero=${l.genero}&categoria=${s.slug}`}
+                          href={urlFiltro({ genero: l.genero, categoria: s.slug })}
                           className="block px-5 py-2.5 text-[14px] font-medium no-underline transition-colors hover:bg-black hover:text-white"
                         >
                           {s.nombre}
@@ -157,11 +158,13 @@ export default function Navbar() {
           </div>
 
           <div className="ml-auto flex items-center gap-1 md:ml-0">
-            <a href={REDES.instagram} target="_blank" rel="noopener noreferrer" className={`${botonIcono} hidden md:inline-flex`} aria-label="Instagram de Kikita (se abre en una pestaña nueva)">
+            <a href={REDES.instagram} target="_blank" rel="noopener noreferrer" className={`${botonIcono} hidden md:inline-flex`}>
               <IconoInstagram />
+              <span className="sr-only">Instagram de Kikita (se abre en una pestaña nueva)</span>
             </a>
-            <a href={REDES.facebook} target="_blank" rel="noopener noreferrer" className={`${botonIcono} hidden md:inline-flex`} aria-label="Facebook de Kikita (se abre en una pestaña nueva)">
+            <a href={REDES.facebook} target="_blank" rel="noopener noreferrer" className={`${botonIcono} hidden md:inline-flex`}>
               <IconoFacebook />
+              <span className="sr-only">Facebook de Kikita (se abre en una pestaña nueva)</span>
             </a>
             <button type="button" onClick={() => setBuscando((v) => !v)} className={botonIcono} aria-label="Buscar prendas" aria-expanded={buscando}>
               <IconoBuscar />
@@ -170,9 +173,9 @@ export default function Navbar() {
             <Link
               href="/carrito"
               className={`relative ml-1 inline-flex h-11 w-11 items-center justify-center rounded-full bg-black text-white no-underline transition-colors hover:bg-[#333] ${foco}`}
-              aria-label={`Carrito, ${cantidadTotal} productos`}
             >
               <IconoCarrito />
+              <span className="sr-only">Carrito de compras{cantidadTotal > 0 ? `, ${cantidadTotal} productos` : ''}</span>
               <Badge className="-right-1 -top-1" />
             </Link>
           </div>
@@ -240,12 +243,12 @@ export default function Navbar() {
         href={WHATSAPP_URL}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="Escribinos por WhatsApp"
         className={`fixed bottom-20 right-4 z-[90] inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#1fa855] text-white shadow-lg transition-transform hover:scale-105 md:bottom-6 md:right-6 ${foco}`}
       >
         <Icono size={26}>
           <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />
         </Icono>
+        <span className="sr-only">Consultar por WhatsApp</span>
       </a>
     </>
   );

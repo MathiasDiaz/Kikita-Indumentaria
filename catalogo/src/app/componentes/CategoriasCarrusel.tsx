@@ -47,7 +47,7 @@ export default function CategoriasCarrusel({ items }: { items: CategoriaItem[] }
               {c.imagen ? (
                 <Image
                   src={c.imagen}
-                  alt=""
+                  alt={`Categoría ${c.nombre}`}
                   fill
                   sizes="124px"
                   draggable={false}
