@@ -40,6 +40,16 @@ export const REDES = {
   facebook: 'https://www.facebook.com/profile.php?id=61576989782649',
 } as const;
 
+/** Zonas a las que se envía (se muestran en el home y van en los datos estructurados). Ajustalas a lo que realmente cubrís. */
+export const ZONAS_ENVIO = [
+  'San Miguel de Tucumán',
+  'Yerba Buena',
+  'Tafí Viejo',
+  'Las Talitas',
+  'Banda del Río Salí',
+  'Alderetes',
+] as const;
+
 /** Punto de retiro de pedidos. */
 export const RETIRO = {
   calle: 'Warnes 400',

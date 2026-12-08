@@ -10,7 +10,7 @@ import { titulos, WHATSAPP_NUMERO, WHATSAPP_URL } from '@/app/componentes/tienda
 import { obtenerCatalogo } from '@/lib/productos';
 import { normalizar } from '@/lib/formato';
 import { urlFiltro } from '@/lib/rutas';
-import { DESCRIPCION_SITIO, FERIA, LOGO_URL, NOMBRE_SITIO, NOMBRES_ALTERNATIVOS, MAPAS, OG_BASE, REDES, RETIRO, SITE_URL } from '@/lib/sitio';
+import { DESCRIPCION_SITIO, FERIA, LOGO_URL, NOMBRE_SITIO, NOMBRES_ALTERNATIVOS, MAPAS, OG_BASE, REDES, RETIRO, SITE_URL, ZONAS_ENVIO } from '@/lib/sitio';
 import type { ProductoPublico } from '@/lib/tipos';
 
 export const revalidate = 60;
@@ -141,7 +141,10 @@ export default async function Home() {
         availableLanguage: 'es',
         areaServed: 'AR-T',
       },
-      areaServed: { '@type': 'AdministrativeArea', name: 'Tucumán, Argentina' },
+      areaServed: [
+        { '@type': 'AdministrativeArea', name: 'Tucumán, Argentina' },
+        ...ZONAS_ENVIO.map((z) => ({ '@type': 'City', name: z })),
+      ],
       address: {
         '@type': 'PostalAddress',
         streetAddress: RETIRO.calle,
@@ -167,7 +170,7 @@ export default async function Home() {
   return (
     <main id="contenido" className="min-h-screen bg-white text-black">
       <JsonLd datos={datosEstructurados} />
-      <h1 className="sr-only">{NOMBRE_SITIO}: ropa para hombre y mujer en Tucumán</h1>
+      <h1 className="sr-only">{TITULO}</h1>
 
       <BarraAnuncios />
 
@@ -213,6 +216,36 @@ export default async function Home() {
           </div>
         )}
       </div>
+
+      {/* TEXTO DE PRESENTACIÓN: marca, zonas de envío, retiro y redes */}
+      <section aria-labelledby="sobre-kikita" className="mx-auto w-full max-w-[900px] px-[5%] pb-16 md:pb-24">
+        <h2 id="sobre-kikita" className={`${titulos.className} mb-5 text-[30px] font-extrabold uppercase leading-none tracking-tight md:text-[40px]`}>
+          Ropa para hombre y mujer en Tucumán
+        </h2>
+        <div className="space-y-4 text-[15px] leading-relaxed text-[#333] md:text-[16px]">
+          <p>
+            {NOMBRE_SITIO} es una tienda de ropa para hombre y mujer de San Miguel de Tucumán. Nuestro catálogo reúne prendas para el día a día,
+            como pantalones, tops, remeras y accesorios, pensadas para renovar tu estilo sin complicarte. Mirá la{' '}
+            <Link href={urlFiltro({ genero: 'mujer' })} className="font-semibold underline underline-offset-4">ropa de mujer</Link>, la{' '}
+            <Link href={urlFiltro({ genero: 'hombre' })} className="font-semibold underline underline-offset-4">ropa de hombre</Link> o
+            nuestros <Link href={urlFiltro({ categoria: 'accesorios' })} className="font-semibold underline underline-offset-4">accesorios</Link>.
+          </p>
+          <p>
+            Hacemos envíos en Tucumán: {ZONAS_ENVIO.slice(0, -1).join(', ')} y {ZONAS_ENVIO[ZONAS_ENVIO.length - 1]}, además del resto de la provincia.
+            Si tu zona no figura, consultanos por WhatsApp. También podés retirar tu compra en {RETIRO.texto}.
+          </p>
+          <p>
+            Además, {NOMBRE_SITIO} tiene su puesto en la feria de {FERIA.lugar}, {FERIA.dias.toLowerCase()} de {FERIA.horario}, donde podés ver las
+            prendas en persona. Conocé más sobre nosotros en <Link href="/quienes-somos" className="font-semibold underline underline-offset-4">¿Quiénes somos?</Link>
+          </p>
+          <p>
+            Seguinos en <a href={REDES.instagram} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">Instagram</a> y{' '}
+            <a href={REDES.facebook} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">Facebook</a> como
+            Kikita Ind. para ver los nuevos ingresos de ropa para mujer y para hombre. Para consultar talles, stock o medios de pago (efectivo y transferencia),{' '}
+            <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-4">escribinos por WhatsApp</a>.
+          </p>
+        </div>
+      </section>
 
       {/* FOOTER */}
       <footer className="bg-black text-white">
