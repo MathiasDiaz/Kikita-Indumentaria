@@ -64,6 +64,7 @@ export default function HeroSlider({ slides }: { slides: Slide[] }) {
                   alt={`${s.titulo}: ropa para hombre y mujer`}
                   fill
                   sizes="(min-width: 768px) 58vw, 100vw"
+                  quality={85}
                   priority={i === 0}
                   draggable={false}
                   className="object-cover"

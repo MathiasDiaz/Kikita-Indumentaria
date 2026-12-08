@@ -19,6 +19,7 @@ const LINKS = [
   { nombre: 'Mujer', href: urlFiltro({ genero: 'mujer' }), genero: 'mujer' },
   { nombre: 'Hombre', href: urlFiltro({ genero: 'hombre' }), genero: 'hombre' },
   { nombre: 'Accesorios', href: urlFiltro({ categoria: 'accesorios' }) },
+  { nombre: 'Quiénes somos', href: '/quienes-somos' },
 ];
 
 function Icono({ children, size = 22 }: { children: React.ReactNode; size?: number }) {
@@ -41,12 +42,6 @@ const IconoCarrito = () => (
     <path d="M9 7a3 3 0 0 1 6 0" />
   </Icono>
 );
-const IconoInicio = () => (
-  <Icono>
-    <path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9z" />
-  </Icono>
-);
-
 const IconoInstagram = () => (
   <Icono>
     <rect x="3" y="3" width="18" height="18" rx="5" />
@@ -100,7 +95,7 @@ export default function Navbar() {
     router.push(`/filtro?buscar=${encodeURIComponent(q)}`);
   }
 
-  const botonIcono = `relative inline-flex h-11 w-11 items-center justify-center rounded-full text-black transition-colors hover:bg-[#ececec] ${foco}`;
+  const botonIcono = `relative inline-flex h-11 w-10 items-center md:w-11 justify-center rounded-full text-black transition-colors hover:bg-[#ececec] ${foco}`;
 
   const Badge = ({ className }: { className: string }) =>
     cantidadTotal > 0 ? (
@@ -115,7 +110,7 @@ export default function Navbar() {
     <>
       {/* NAVEGACIÓN PRINCIPAL */}
       <header className={`sticky top-0 z-[100] border-b border-[#e5e5e5] bg-white text-black`}>
-        <nav aria-label="Principal" className="mx-auto flex min-h-[72px] w-full max-w-[1600px] items-center justify-between gap-6 px-[5%]">
+        <nav aria-label="Principal" className="mx-auto flex min-h-[72px] w-full max-w-[1600px] items-center justify-between gap-2 px-[5%] md:gap-6">
           <Link href="/" className={`${titulos.className} text-[34px] font-extrabold uppercase leading-none tracking-tight no-underline ${foco}`}>
             Kikita
           </Link>
@@ -158,11 +153,11 @@ export default function Navbar() {
           </div>
 
           <div className="ml-auto flex items-center gap-1 md:ml-0">
-            <a href={REDES.instagram} target="_blank" rel="noopener noreferrer" className={`${botonIcono} hidden md:inline-flex`}>
+            <a href={REDES.instagram} target="_blank" rel="noopener noreferrer" className={botonIcono}>
               <IconoInstagram />
               <span className="sr-only">Instagram de Kikita (se abre en una pestaña nueva)</span>
             </a>
-            <a href={REDES.facebook} target="_blank" rel="noopener noreferrer" className={`${botonIcono} hidden md:inline-flex`}>
+            <a href={REDES.facebook} target="_blank" rel="noopener noreferrer" className={botonIcono}>
               <IconoFacebook />
               <span className="sr-only">Facebook de Kikita (se abre en una pestaña nueva)</span>
             </a>
@@ -172,7 +167,7 @@ export default function Navbar() {
           
             <Link
               href="/carrito"
-              className={`relative ml-1 inline-flex h-11 w-11 items-center justify-center rounded-full bg-black text-white no-underline transition-colors hover:bg-[#333] ${foco}`}
+              className={`relative ml-1 inline-flex h-11 w-10 items-center justify-center rounded-full md:w-11 bg-black text-white no-underline transition-colors hover:bg-[#333] ${foco}`}
             >
               <IconoCarrito />
               <span className="sr-only">Carrito de compras{cantidadTotal > 0 ? `, ${cantidadTotal} productos` : ''}</span>
@@ -203,47 +198,12 @@ export default function Navbar() {
         )}
       </header>
 
-      {/* NAVEGACIÓN MÓVIL */}
-      <nav aria-label="Navegación móvil" className={`fixed bottom-0 left-0 right-0 z-[100] flex items-center justify-around border-t border-[#e5e5e5] bg-white pb-[env(safe-area-inset-bottom)] md:hidden`}>
-        {[
-          { nombre: 'Inicio', href: '/', icono: <IconoInicio /> },
-          { nombre: 'Instagram', href: REDES.instagram, icono: <IconoInstagram />, externo: true },
-          { nombre: 'Facebook', href: REDES.facebook, icono: <IconoFacebook />, externo: true },
-          { nombre: 'Carrito', href: '/carrito', icono: <IconoCarrito />, badge: true },
-        ].map((item) => {
-          const activo = !item.externo && pathname === item.href;
-          const clase = `relative flex min-h-[58px] flex-1 flex-col items-center justify-center gap-1 border-t-2 text-[11px] no-underline ${foco} ${
-            activo ? 'border-black font-bold text-black' : 'border-transparent font-medium text-[#767677]'
-          }`;
-          if (item.externo) {
-            return (
-              <a key={item.nombre} href={item.href} target="_blank" rel="noopener noreferrer" aria-label={`${item.nombre} (se abre en una pestaña nueva)`} className={clase}>
-                {item.icono}
-                {item.nombre}
-              </a>
-            );
-          }
-          return (
-            <Link
-              key={item.nombre}
-              href={item.href}
-              aria-current={activo ? 'page' : undefined}
-              className={clase}
-            >
-              {item.icono}
-              {item.nombre}
-              {item.badge && <Badge className="right-[calc(50%-22px)] top-1.5" />}
-            </Link>
-          );
-        })}
-      </nav>
-
       {/* BOTÓN FLOTANTE DE WHATSAPP (todas las páginas) */}
       <a
         href={WHATSAPP_URL}
         target="_blank"
         rel="noopener noreferrer"
-        className={`fixed bottom-20 right-4 z-[90] inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#1fa855] text-white shadow-lg transition-transform hover:scale-105 md:bottom-6 md:right-6 ${foco}`}
+        className={`fixed bottom-4 right-4 z-[90] inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#1fa855] text-white shadow-lg transition-transform hover:scale-105 md:bottom-6 md:right-6 ${foco}`}
       >
         <Icono size={26}>
           <path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z" />

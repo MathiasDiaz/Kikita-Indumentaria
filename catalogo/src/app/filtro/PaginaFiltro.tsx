@@ -84,7 +84,7 @@ export default async function PaginaFiltro({ base }: { base?: BaseFiltro }) {
     // Mientras se carga el filtro interactivo se muestra el catálogo ya renderizado (sirve también a buscadores).
     <Suspense
       fallback={
-        <main id="contenido" className="mx-auto w-full max-w-[1600px] px-[5%] pb-28 pt-6 md:pb-20 md:pt-8">
+        <main id="contenido" className="mx-auto w-full max-w-[1600px] px-[5%] pb-24 pt-6 md:pb-20 md:pt-8">
           <h1 className={`${titulos.className} mb-6 text-[38px] font-extrabold uppercase leading-none tracking-tight md:text-[56px]`}>
             {tituloInicial}
           </h1>

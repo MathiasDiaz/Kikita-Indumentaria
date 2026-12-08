@@ -17,6 +17,8 @@ const CSP = [
   "font-src 'self' data:",
   // El navegador solo habla con este sitio; la base de datos se consulta desde el servidor.
   `connect-src 'self'${esDesarrollo ? ' ws: wss:' : ''}`,
+  // Solo el mapa de Google, y únicamente se carga cuando la persona toca "Ver mapa".
+  "frame-src https://www.google.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",

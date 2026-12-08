@@ -10,6 +10,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const fijas: MetadataRoute.Sitemap = [
     { url: `${SITE_URL}/`, changeFrequency: 'daily', priority: 1 },
     { url: `${SITE_URL}/filtro`, changeFrequency: 'daily', priority: 0.9 },
+    { url: `${SITE_URL}/quienes-somos`, changeFrequency: 'monthly', priority: 0.5 },
     { url: `${SITE_URL}${urlFiltro({ genero: 'mujer' })}`, changeFrequency: 'daily', priority: 0.8 },
     { url: `${SITE_URL}${urlFiltro({ genero: 'hombre' })}`, changeFrequency: 'daily', priority: 0.8 },
   ];

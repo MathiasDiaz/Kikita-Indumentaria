@@ -153,7 +153,7 @@ export default function ProductoDetalle({
 
   return (
     <main id="contenido" className="min-h-screen bg-white text-black">
-      <div className="mx-auto w-full max-w-[1600px] px-[5%] pb-28 pt-6 md:pb-20 md:pt-8">
+      <div className="mx-auto w-full max-w-[1600px] px-[5%] pb-24 pt-6 md:pb-20 md:pt-8">
         {/* Ruta */}
         <nav aria-label="Ruta" className="mb-5 flex flex-wrap items-center gap-x-2 text-[13px] text-[#767677]">
           <Link href="/" className="hover:text-black hover:underline">Inicio</Link>

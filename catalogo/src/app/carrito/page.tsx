@@ -143,7 +143,7 @@ export default function CarritoPage() {
 
   return (
     <main id="contenido" className={base}>
-      <div className="mx-auto w-full max-w-[1600px] px-[5%] pb-28 pt-8 md:pb-20 md:pt-10">
+      <div className="mx-auto w-full max-w-[1600px] px-[5%] pb-24 pt-8 md:pb-20 md:pt-10">
         <header className="mb-8 flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className={`${titulos.className} text-[40px] font-extrabold uppercase leading-none tracking-tight md:text-[60px]`}>

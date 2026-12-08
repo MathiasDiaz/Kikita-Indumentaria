@@ -338,7 +338,7 @@ export default function FiltroCliente({
 
   return (
     <main id="contenido" className="min-h-screen bg-white text-black">
-      <section className="mx-auto w-full max-w-[1600px] px-[5%] pb-28 pt-6 md:pb-20 md:pt-8">
+      <section className="mx-auto w-full max-w-[1600px] px-[5%] pb-24 pt-6 md:pb-20 md:pt-8">
         {/* Ruta */}
         <nav aria-label="Ruta" className="mb-4 text-[13px] text-[#767677]">
           <Link href="/" className="hover:text-black hover:underline">Inicio</Link>

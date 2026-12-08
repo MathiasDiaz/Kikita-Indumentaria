@@ -26,6 +26,7 @@ export default function TarjetaProducto({ producto }: { producto: ProductoPublic
           alt={producto.nombre || 'Producto'}
           fill
           sizes={SIZES}
+          quality={85}
           draggable={false}
           className={`absolute inset-0 h-full w-full object-cover transition-all duration-500 ${
             tieneSegunda ? 'group-hover:opacity-0' : 'group-hover:scale-[1.04]'
@@ -37,6 +38,7 @@ export default function TarjetaProducto({ producto }: { producto: ProductoPublic
             alt={`${producto.nombre || 'Producto'} - otra vista`}
             fill
             sizes={SIZES}
+          quality={85}
             draggable={false}
             className="absolute inset-0 h-full w-full scale-[1.03] object-cover opacity-0 transition-all duration-500 group-hover:scale-100 group-hover:opacity-100"
           />

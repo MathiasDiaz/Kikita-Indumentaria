@@ -54,3 +54,14 @@ export const FERIA = {
   dias: 'Sábados y domingos',
   horario: '17:00 a 00:00',
 } as const;
+
+/** Enlaces a Google Maps (sin API key): abrir la ubicación y mapa para incrustar. */
+const mapa = (consulta: string) => ({
+  consulta,
+  enlace: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(consulta)}`,
+  incrustado: `https://www.google.com/maps?q=${encodeURIComponent(consulta)}&output=embed`,
+});
+export const MAPAS = {
+  retiro: mapa('Warnes 400, San Miguel de Tucumán, Tucumán, Argentina'),
+  feria: mapa('Parque Avellaneda, San Miguel de Tucumán, Tucumán, Argentina'),
+} as const;

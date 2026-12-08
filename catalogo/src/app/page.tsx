@@ -10,7 +10,7 @@ import { titulos, WHATSAPP_NUMERO, WHATSAPP_URL } from '@/app/componentes/tienda
 import { obtenerCatalogo } from '@/lib/productos';
 import { normalizar } from '@/lib/formato';
 import { urlFiltro } from '@/lib/rutas';
-import { DESCRIPCION_SITIO, FERIA, LOGO_URL, NOMBRE_SITIO, NOMBRES_ALTERNATIVOS, OG_BASE, REDES, RETIRO, SITE_URL } from '@/lib/sitio';
+import { DESCRIPCION_SITIO, FERIA, LOGO_URL, NOMBRE_SITIO, NOMBRES_ALTERNATIVOS, MAPAS, OG_BASE, REDES, RETIRO, SITE_URL } from '@/lib/sitio';
 import type { ProductoPublico } from '@/lib/tipos';
 
 export const revalidate = 60;
@@ -132,6 +132,7 @@ export default async function Home() {
       description: DESCRIPCION_SITIO,
       telephone: `+${WHATSAPP_NUMERO}`,
       logo: `${SITE_URL}${LOGO_URL}`,
+      hasMap: MAPAS.retiro.enlace,
       image: [`${SITE_URL}/og.jpg`, `${SITE_URL}${LOGO_URL}`],
       contactPoint: {
         '@type': 'ContactPoint',
@@ -213,35 +214,9 @@ export default async function Home() {
         )}
       </div>
 
-      {/* TEXTO DESCRIPTIVO: contenido real para buscadores y para quien quiere saber quiénes somos */}
-      <section aria-labelledby="sobre-kikita" className="mx-auto w-full max-w-[900px] px-[5%] pb-16 md:pb-24">
-        <h2 id="sobre-kikita" className={`${titulos.className} mb-5 text-[30px] font-extrabold uppercase leading-none tracking-tight md:text-[40px]`}>
-          Ropa para hombre y mujer en Tucumán
-        </h2>
-        <div className="space-y-4 text-[15px] leading-relaxed text-[#333] md:text-[16px]">
-          <p>
-            {NOMBRE_SITIO} es una tienda de ropa para hombre y mujer de San Miguel de Tucumán. Armamos nuestro catálogo con prendas pensadas
-            para el día a día: pantalones, tops, remeras y accesorios que se combinan fácil y te permiten renovar tu estilo sin complicarte.
-          </p>
-          <p>
-            Podés recorrer todo el catálogo desde el celular, ver la <Link href={urlFiltro({ genero: 'mujer' })} className="font-semibold underline underline-offset-4">ropa de mujer</Link> o
-            la <Link href={urlFiltro({ genero: 'hombre' })} className="font-semibold underline underline-offset-4">ropa de hombre</Link>, filtrar por categoría y por precio, y
-            sumar tus favoritos al carrito. Cuando termines, enviás el pedido por WhatsApp y te confirmamos talles, stock y la forma de entrega.
-          </p>
-          <p>
-            Hacemos envíos a todo Tucumán, y también podés retirar tu compra en {RETIRO.texto}. Además, {NOMBRE_SITIO} tiene su puesto en la feria
-            de {FERIA.lugar}: {FERIA.dias.toLowerCase()}, de {FERIA.horario}, donde podés ver las prendas en persona y conocer las novedades.
-          </p>
-          <p>
-            Aceptamos pagos en efectivo y por transferencia. Si tenés dudas sobre un talle o querés saber si una prenda está disponible, escribinos por
-            WhatsApp. Y para ver los nuevos ingresos de ropa para mujer y para hombre, seguinos en Instagram y Facebook como Kikita Ind.
-          </p>
-        </div>
-      </section>
-
       {/* FOOTER */}
       <footer className="bg-black text-white">
-        <div className="mx-auto grid max-w-[1600px] gap-8 px-[5%] pb-28 pt-10 md:grid-cols-[2fr_1fr_1fr_1.6fr] md:pb-14 md:pt-14">
+        <div className="mx-auto grid max-w-[1600px] gap-8 px-[5%] pb-24 pt-10 md:grid-cols-[2fr_1fr_1fr_1.6fr] md:pb-14 md:pt-14">
           <div>
             <div className={`${titulos.className} mb-2 text-[40px] font-extrabold uppercase leading-none tracking-tight`}>Kikita</div>
             <p className="max-w-[320px] text-[14px] leading-relaxed text-white/60">
@@ -263,14 +238,21 @@ export default async function Home() {
               <Link key={c.nombre} href={c.href} className="text-white/60 transition-colors hover:text-white">{c.nombre}</Link>
             ))}
             <Link href="/filtro" className="text-white/60 transition-colors hover:text-white">Todo el catálogo</Link>
+            <Link href="/quienes-somos" className="text-white/60 transition-colors hover:text-white">¿Quiénes somos?</Link>
           </nav>
           <div className="flex flex-col gap-2 text-[14px]">
             <span className="mb-1 text-[12px] font-bold uppercase tracking-[0.1em]">Encontranos</span>
             <p className="text-white/60">
-              <span className="font-semibold text-white">Retiro:</span> {RETIRO.texto}
+              <span className="font-semibold text-white">Retiro:</span> {RETIRO.texto}{' '}
+              <a href={MAPAS.retiro.enlace} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap underline underline-offset-4 hover:text-white">
+                Cómo llegar al retiro<span className="sr-only"> (se abre en Google Maps)</span>
+              </a>
             </p>
             <p className="text-white/60">
-              <span className="font-semibold text-white">Feria:</span> {FERIA.lugar}. {FERIA.dias}, de {FERIA.horario}.
+              <span className="font-semibold text-white">Feria:</span> {FERIA.lugar}. {FERIA.dias}, de {FERIA.horario}.{' '}
+              <a href={MAPAS.feria.enlace} target="_blank" rel="noopener noreferrer" className="whitespace-nowrap underline underline-offset-4 hover:text-white">
+                Cómo llegar a la feria<span className="sr-only"> (se abre en Google Maps)</span>
+              </a>
             </p>
             <div className="mt-1 flex gap-5">
               <a href={REDES.instagram} target="_blank" rel="noopener noreferrer" className="text-white/60 underline underline-offset-[5px] transition-colors hover:text-white">

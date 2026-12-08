@@ -46,7 +46,8 @@ export default function GaleriaProducto({ producto }: { producto: ProductoPublic
           src={imagenes[actual]}
           alt={`${producto.nombre || 'Producto'} - imagen ${actual + 1} de ${n}`}
           fill
-          sizes="(min-width: 768px) 45vw, 100vw"
+          sizes="(min-width: 768px) 60vw, 100vw"
+          quality={90}
           priority={actual === 0}
           draggable={false}
           className="object-cover transition-transform duration-200 ease-out"
