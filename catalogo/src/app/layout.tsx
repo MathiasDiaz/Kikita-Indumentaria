@@ -20,6 +20,10 @@ export const metadata: Metadata = {
   },
   twitter: { card: 'summary_large_image', images: [IMAGEN_OG.url] },
   formatDetection: { telephone: false },
+  // Código de verificación de Google Search Console (opcional, se carga por variable de entorno)
+  ...(process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
+    ? { verification: { google: process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION } }
+    : {}),
   robots: {
     index: true,
     follow: true,

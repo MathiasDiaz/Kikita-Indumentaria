@@ -128,8 +128,11 @@ function Opcion({
 export default function FiltroCliente({
   productos,
   base,
+  intro,
 }: {
   productos: Productos[];
+  /** Texto breve de la página de categoría (solo en rutas limpias). */
+  intro?: string;
   /** Filtro que viene de la ruta limpia (/mujer, /categoria/tops…). Los parámetros de la URL tienen prioridad. */
   base?: { genero?: string; categoria?: string };
 }) {
@@ -355,6 +358,9 @@ export default function FiltroCliente({
             <p className="mt-2 text-[14px] text-[#767677]">
               {productosFiltrados.length} {productosFiltrados.length === 1 ? 'producto' : 'productos'}
             </p>
+            {intro && !f.buscar && (
+              <p className="mt-3 max-w-[640px] text-[14px] leading-relaxed text-[#555]">{intro}</p>
+            )}
           </div>
 
           <div className="flex items-center gap-3">

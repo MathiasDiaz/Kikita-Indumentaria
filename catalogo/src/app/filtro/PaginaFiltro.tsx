@@ -1,12 +1,13 @@
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 
+import JsonLd from '@/app/componentes/JsonLd';
 import TarjetaProducto from '@/app/componentes/TarjetaProducto';
 import { titulos } from '@/app/componentes/tienda';
 import { obtenerCatalogo } from '@/lib/productos';
 import { normalizar } from '@/lib/formato';
 import { urlFiltro } from '@/lib/rutas';
-import { NOMBRE_SITIO, OG_BASE } from '@/lib/sitio';
+import { NOMBRE_SITIO, OG_BASE, RETIRO, SITE_URL } from '@/lib/sitio';
 import type { ProductoPublico } from '@/lib/tipos';
 import FiltroCliente from './FiltroCliente';
 
@@ -48,6 +49,18 @@ function tieneProductos(productos: ProductoPublico[], sel: Seleccion) {
   });
 }
 
+/** Texto breve y propio de cada página de categoría (solo datos reales de la tienda). */
+function introDe(sel: Seleccion): string {
+  const cat = sel.categoria ? capitalizar(sel.categoria) : '';
+  if (sel.genero && cat) {
+    return `${cat} de ${sel.genero} en ${NOMBRE_SITIO}. Elegí tu talle y recibí tu compra en todo Tucumán o retirala en ${RETIRO.texto}.`;
+  }
+  if (sel.genero) {
+    return `Ropa de ${sel.genero} en ${NOMBRE_SITIO}: prendas para el día a día, con envíos a todo Tucumán y retiro en ${RETIRO.texto}.`;
+  }
+  return `${cat} en ${NOMBRE_SITIO}. Mirá los modelos disponibles, consultá talles y stock, y recibí tu compra en todo Tucumán.`;
+}
+
 export async function metadataFiltro(sel: Seleccion, esVariante = false): Promise<Metadata> {
   const productos = await obtenerCatalogo();
 
@@ -80,23 +93,61 @@ export default async function PaginaFiltro({ base }: { base?: BaseFiltro }) {
     ? [capitalizar(sel.genero), capitalizar(sel.categoria)].filter(Boolean).join(' · ')
     : 'Todos los productos';
 
+  const intro = hayBase ? introDe(sel) : undefined;
+
+  // Datos estructurados: migas de pan + listado de productos de la categoría
+  const migas = [{ nombre: 'Inicio', url: `${SITE_URL}/` }];
+  if (sel.genero) migas.push({ nombre: capitalizar(sel.genero), url: `${SITE_URL}${urlFiltro({ genero: sel.genero })}` });
+  if (sel.categoria) migas.push({ nombre: capitalizar(sel.categoria), url: `${SITE_URL}${urlFiltro(sel)}` });
+  const datos = hayBase && inicial.length > 0
+    ? [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'BreadcrumbList',
+          itemListElement: migas.map((m, i) => ({ '@type': 'ListItem', position: i + 1, name: m.nombre, item: m.url })),
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'CollectionPage',
+          name: tituloInicial,
+          url: `${SITE_URL}${urlFiltro(sel)}`,
+          description: intro,
+          inLanguage: 'es-AR',
+          isPartOf: { '@id': `${SITE_URL}/#sitio` },
+          mainEntity: {
+            '@type': 'ItemList',
+            itemListElement: inicial.slice(0, 24).map((p, i) => ({
+              '@type': 'ListItem',
+              position: i + 1,
+              url: `${SITE_URL}/filtro/${p.id_producto}`,
+              name: p.nombre,
+            })),
+          },
+        },
+      ]
+    : null;
+
   return (
-    // Mientras se carga el filtro interactivo se muestra el catálogo ya renderizado (sirve también a buscadores).
-    <Suspense
-      fallback={
-        <main id="contenido" className="mx-auto w-full max-w-[1600px] px-[5%] pb-24 pt-6 md:pb-20 md:pt-8">
-          <h1 className={`${titulos.className} mb-6 text-[38px] font-extrabold uppercase leading-none tracking-tight md:text-[56px]`}>
-            {tituloInicial}
-          </h1>
-          <div className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-5 xl:grid-cols-4">
-            {inicial.slice(0, 12).map((p) => (
-              <TarjetaProducto key={p.id_producto} producto={p} />
-            ))}
-          </div>
-        </main>
-      }
-    >
-      <FiltroCliente productos={productos} base={base} />
-    </Suspense>
+    <>
+      {datos && <JsonLd datos={datos} />}
+      {/* Mientras se carga el filtro interactivo se muestra el catálogo ya renderizado (sirve también a buscadores). */}
+      <Suspense
+        fallback={
+          <main id="contenido" className="mx-auto w-full max-w-[1600px] px-[5%] pb-24 pt-6 md:pb-20 md:pt-8">
+            <h1 className={`${titulos.className} mb-3 text-[38px] font-extrabold uppercase leading-none tracking-tight md:text-[56px]`}>
+              {tituloInicial}
+            </h1>
+            {intro && <p className="mb-6 max-w-[640px] text-[14px] leading-relaxed text-[#555]">{intro}</p>}
+            <div className="grid grid-cols-2 gap-x-3 gap-y-8 md:grid-cols-3 md:gap-x-5 xl:grid-cols-4">
+              {inicial.slice(0, 12).map((p) => (
+                <TarjetaProducto key={p.id_producto} producto={p} />
+              ))}
+            </div>
+          </main>
+        }
+      >
+        <FiltroCliente productos={productos} base={base} intro={intro} />
+      </Suspense>
+    </>
   );
 }

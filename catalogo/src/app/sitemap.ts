@@ -25,8 +25,22 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const categorias = new Set(productos.map((p) => normalizar(p.categoria)).filter(Boolean));
 
+  // Género + categoría (ej. /mujer/pantalones), solo si hay productos que las llenen
+  const combos = new Set<string>();
+  for (const p of productos) {
+    const cat = normalizar(p.categoria);
+    const g = normalizar(p.genero);
+    if (!cat) continue;
+    if (g === 'mujer' || g === 'unisex') combos.add(`mujer|${cat}`);
+    if (g === 'hombre' || g === 'unisex') combos.add(`hombre|${cat}`);
+  }
+
   return [
     ...fijas,
+    ...[...combos].map((c) => {
+      const [genero, categoria] = c.split('|');
+      return { url: `${SITE_URL}${urlFiltro({ genero, categoria })}`, changeFrequency: 'weekly' as const, priority: 0.6 };
+    }),
     ...[...categorias].map((c) => ({
       url: `${SITE_URL}${urlFiltro({ categoria: c })}`,
       changeFrequency: 'weekly' as const,
@@ -36,6 +50,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       url: `${SITE_URL}/filtro/${p.id_producto}`,
       changeFrequency: 'weekly' as const,
       priority: 0.6,
+      ...(p.imagenes.length ? { images: p.imagenes.slice(0, 5).map((i) => i.url) } : {}),
     })),
   ];
 }

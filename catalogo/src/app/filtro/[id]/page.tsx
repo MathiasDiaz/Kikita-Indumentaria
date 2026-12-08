@@ -23,6 +23,12 @@ function descripcionDe(p: ProductoPublico) {
   return resumir(`${base} Precio ${precio}. Envíos a todo Tucumán.`, 158);
 }
 
+/** "Remera Taverniti" → "Remera Taverniti para hombre": suma la búsqueda real que hace la gente. */
+function tituloDe(p: ProductoPublico) {
+  const g = normalizar(p.genero || '');
+  return g === 'mujer' || g === 'hombre' ? `${p.nombre} para ${g}` : p.nombre;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const n = leerId(id);
@@ -34,19 +40,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const url = `/filtro/${producto.id_producto}`;
 
   return {
-    title: producto.nombre,
+    title: tituloDe(producto),
     description: descripcion,
     alternates: { canonical: url },
     openGraph: {
       ...OG_BASE,
-      title: producto.nombre,
+      title: tituloDe(producto),
       description: descripcion,
       url,
       ...(imagen ? { images: [{ url: imagen, alt: producto.nombre }] } : {}),
     },
     twitter: {
       card: 'summary_large_image',
-      title: producto.nombre,
+      title: tituloDe(producto),
       description: descripcion,
       ...(imagen ? { images: [imagen] } : {}),
     },
@@ -68,6 +74,11 @@ export default async function ProductoPage({ params }: Props) {
 
   const urlProducto = `${SITE_URL}/filtro/${producto.id_producto}`;
   const hayStock = variantes.some((v) => v.stock > 0);
+  const unicos = (valores: string[]) => [...new Set(valores.map((v) => v.trim()).filter(Boolean))];
+  const colores = unicos(variantes.map((v) => v.color));
+  const talles = unicos(variantes.map((v) => v.talle));
+  const generoProducto = normalizar(producto.genero || '');
+  const sexoSugerido = generoProducto === 'mujer' ? 'female' : generoProducto === 'hombre' ? 'male' : generoProducto === 'unisex' ? 'unisex' : '';
 
   const datosEstructurados = [
     {
@@ -82,6 +93,9 @@ export default async function ProductoPage({ params }: Props) {
       ...(producto.categoria ? { category: producto.categoria } : {}),
       ...(producto.material ? { material: producto.material } : {}),
       brand: { '@type': 'Brand', name: 'Kikita' },
+      ...(colores.length ? { color: colores } : {}),
+      ...(talles.length ? { size: talles } : {}),
+      ...(sexoSugerido ? { audience: { '@type': 'PeopleAudience', suggestedGender: sexoSugerido } } : {}),
       offers: {
         '@type': 'Offer',
         url: urlProducto,

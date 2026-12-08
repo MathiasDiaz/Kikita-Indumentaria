@@ -220,7 +220,7 @@ export default async function Home() {
           <div>
             <div className={`${titulos.className} mb-2 text-[40px] font-extrabold uppercase leading-none tracking-tight`}>Kikita</div>
             <p className="max-w-[320px] text-[14px] leading-relaxed text-white/60">
-              Tienda online de ropa para hombre y mujer. Envíos a Tucumán y retiro en Warnes 400.
+              {NOMBRE_SITIO}: tienda online de ropa para hombre y mujer en Tucumán. Envíos a todo Tucumán y retiro en Warnes 400.
             </p>
             <a href={WHATSAPP_URL} target="_blank" rel="noopener noreferrer" className="mt-4 inline-block text-[14px] font-semibold underline underline-offset-[5px]">
               Escribinos por WhatsApp
