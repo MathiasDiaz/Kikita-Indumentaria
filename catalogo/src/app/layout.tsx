@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from 'next';
+import { GoogleTagManager } from '@next/third-parties/google';
 import './globals.css';
 import NavBar from '@/app/componentes/NavBar';
 import { cuerpo } from '@/app/componentes/tienda';
 import { DESCRIPCION_SITIO, IMAGEN_OG, NOMBRE_SITIO, OG_BASE, SITE_URL } from '@/lib/sitio';
+
+const gtmId = process.env.NEXT_PUBLIC_GTM_ID;
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -49,6 +52,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         </a>
         <NavBar />
         {children}
+        {process.env.NODE_ENV === 'production' && gtmId ? (
+          <GoogleTagManager gtmId={gtmId} />
+        ) : null}
       </body>
     </html>
   );
