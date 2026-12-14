@@ -8,17 +8,16 @@ const esDesarrollo = process.env.NODE_ENV === 'development';
 
 const CSP = [
   "default-src 'self'",
-  // Next.js inyecta scripts en línea para hidratar la página. Con 'unsafe-inline' no hace falta nonce
-  // y las páginas pueden seguir siendo estáticas (ISR).
-  `script-src 'self' 'unsafe-inline'${esDesarrollo ? " 'unsafe-eval'" : ''}`,
+  // Next.js + Google Tag Manager / Google Analytics
+  `script-src 'self' 'unsafe-inline'${esDesarrollo ? " 'unsafe-eval'" : ''} https://www.googletagmanager.com https://*.googletagmanager.com`,
   "style-src 'self' 'unsafe-inline'",
-  // Las fotos de productos vienen de URLs https guardadas en la base de datos.
+  // Las fotos de productos y píxeles de Google vienen por https:
   "img-src 'self' data: blob: https:",
   "font-src 'self' data:",
-  // El navegador solo habla con este sitio; la base de datos se consulta desde el servidor.
-  `connect-src 'self'${esDesarrollo ? ' ws: wss:' : ''}`,
-  // Solo el mapa de Google, y únicamente se carga cuando la persona toca "Ver mapa".
-  "frame-src https://www.google.com",
+  // Conexiones de medición hacia Google Analytics y Tag Manager
+  `connect-src 'self'${esDesarrollo ? ' ws: wss:' : ''} https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com https://*.google.com.ar`,
+  // Mapa de Google + noscript/Vista previa de Google Tag Manager
+  "frame-src https://www.google.com https://www.googletagmanager.com",
   "object-src 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -31,7 +30,7 @@ const CABECERAS: Record<string, string> = {
   'X-Content-Type-Options': 'nosniff',
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'strict-origin-when-cross-origin',
-  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
   'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
 };
 
