@@ -1,13 +1,26 @@
 import type { NextConfig } from "next";
 
 // Las fotos de productos viven en Supabase Storage: next/image solo optimiza imágenes de ese host.
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? "";
 const supabaseHost = (() => {
   try {
-    return new URL(process.env.NEXT_PUBLIC_SUPABASE_URL ?? "").hostname;
+    return new URL(supabaseUrl).hostname;
   } catch {
     return null;
   }
 })();
+
+const supabaseOrigin = supabaseHost ? `https://${supabaseHost}` : "";
+
+const cspHeader = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://www.googletagmanager.com https://*.googletagmanager.com",
+  `img-src 'self' blob: data: ${supabaseOrigin} https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com https://*.google.com.ar`,
+  `connect-src 'self' ${supabaseOrigin} wss://${supabaseHost ?? ""} https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net https://*.google.com https://*.google.com.ar`,
+  "frame-src 'self' https://www.googletagmanager.com",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
+].join("; ");
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -26,6 +39,19 @@ const nextConfig: NextConfig = {
         as: "*.css",
       },
     },
+  },
+  async headers() {
+    return [
+      {
+        source: "/(.*)",
+        headers: [
+          {
+            key: "Content-Security-Policy",
+            value: cspHeader,
+          },
+        ],
+      },
+    ];
   },
 };
 
